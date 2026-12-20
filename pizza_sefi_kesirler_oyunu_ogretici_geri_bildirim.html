@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Şefi – Kesirler Macerası</title>
+<style>
+:root{--tomato:#e85d45;--cheese:#ffd166;--basil:#438b62;--ink:#343044;--cream:#fff8eb;--pink:#ffe3dc;--blue:#dff2ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff2d8,#ffe4df);font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 17px;font-weight:800;touch-action:manipulation;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:clamp(1.5rem,4vw,2.5rem);font-weight:1000;color:#c94d39}.pill{background:white;border:2px solid #f2d7c4;border-radius:99px;padding:8px 14px;font-weight:800}
+.panel{background:#fffdf8;border:2px solid #f3d9c6;border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 22px #8b55401a;margin:16px 0}
+h1,h2,h3{margin-top:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05}h2{font-size:clamp(1.35rem,3vw,2rem)}
+.lead{font-size:1.1rem;line-height:1.6}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center}.hero-art{font-size:clamp(6rem,17vw,11rem);text-align:center;filter:drop-shadow(0 10px 8px #a75b3c33)}
+.primary{background:var(--tomato);color:white}.secondary{background:#ffe2a6;color:#634329}.green{background:var(--basil);color:white}.light{background:#f3eee6;color:#51475a}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.level{padding:16px;border-radius:18px;background:#fff0db;border:2px solid #f3d4ad}.level:nth-child(2){background:#e8f5ff;border-color:#c5e5fa}.level:nth-child(3){background:#e8f5e9;border-color:#c9e5ce}.level strong{display:block;font-size:1.1rem;margin-bottom:5px}
+.small{font-size:.92rem;color:#6d6573;line-height:1.45}.hidden{display:none!important}
+
+.journey-panel{background:#fffdf8;border:2px solid #f3d9c6;border-radius:22px;padding:16px 18px;margin:14px 0 18px;box-shadow:0 6px 18px #8b55401a}
+.journey-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.journey-heading span{font-size:.92rem;color:#6d6573}
+.journey-track{height:20px;border-radius:99px;background:#eadfce;position:relative;margin:0 13px}
+.journey-fill{height:100%;width:0;background:linear-gradient(90deg,#f5bd57,#6aa878);border-radius:99px;transition:width .45s ease}
+.journey-steps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);align-items:center}
+.journey-steps span{height:20px;border-right:2px solid #fff9}
+.journey-steps span:last-child{border-right:0}
+.journey-character{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:left .45s ease;z-index:2;white-space:nowrap}
+.journey-fraction{background:#fff0bd;border:2px solid #e5b94f;border-radius:12px;padding:3px 9px;font-weight:1000;font-size:.9rem;margin-bottom:3px;box-shadow:0 2px 5px #76532a22}
+.journey-chef{font-size:2rem;line-height:1.1;filter:drop-shadow(0 2px 2px #6b432244)}
+.journey-labels{display:flex;justify-content:space-between;font-size:.78rem;color:#756b70;margin:23px 12px 0}
+.journey-note{margin:9px 0 0}
+
+.progress{height:12px;background:#eee4d8;border-radius:99px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--basil);width:0;transition:.3s}
+.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr);gap:16px;align-items:start}
+.order{background:#fff1dc;border-radius:18px;padding:16px;border:2px dashed #efbd82}.customer{font-size:2.6rem;float:right}.orderline{padding:8px 0;border-bottom:1px solid #ead9c8}.customer-thanks{position:relative;background:#fff;border:2px solid #efbd82;border-radius:18px;padding:12px 16px;margin:14px 54px 8px 0;font-weight:900;color:#8a4b2d;box-shadow:0 3px 9px #8b55401a}.customer-thanks:before{content:"";position:absolute;right:-10px;top:16px;width:16px;height:16px;background:#fff;border-top:2px solid #efbd82;border-right:2px solid #efbd82;transform:rotate(45deg)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{flex:1 1 auto}
+.pizza-area{display:flex;justify-content:center;padding:8px}.pizza{width:min( min(72vw,390px),100%);aspect-ratio:1;position:relative;border-radius:50%;background:#d99a54;border:10px solid #a85b32;box-shadow:inset 0 0 0 5px #f8d38a,0 8px 15px #63351f33;overflow:hidden}
+.pizza.sauce:before{content:"";position:absolute;inset:5%;border-radius:50%;background:#c94d39;z-index:0}
+.pizza.cheese:after{content:"";position:absolute;inset:8%;border-radius:50%;background:#ffdc75;opacity:.92;z-index:0}
+.slice{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible}
+.slice path{stroke:#a85b32;stroke-width:1.1;fill:#ffffff08;cursor:pointer}
+.slice path:hover{fill:#ffffff55}
+.toppings{position:absolute;inset:0;z-index:3;pointer-events:none}
+.topping{position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #70401c55)}
+.topping:before,.topping:after{content:"";position:absolute}
+.topping.sucuk{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#f7a078 0 1.5px,transparent 2px),radial-gradient(circle at 70% 65%,#f7a078 0 1.5px,transparent 2px),radial-gradient(circle at 48% 48%,#b93432 0 55%,#7e2926 58% 70%,#d65a48 73%);border:1px solid #8e302b}
+.topping.misir{width:9px;height:11px;border-radius:45% 55% 48% 52%;background:radial-gradient(ellipse at 35% 25%,#fff2a0 0 18%,transparent 22%),linear-gradient(135deg,#ffe66c,#e6a91c);border:1px solid #d99a19}
+.topping.mantar{width:21px;height:17px}
+.topping.mantar:before{width:17px;height:11px;left:2px;top:0;border-radius:12px 12px 5px 5px;background:linear-gradient(135deg,#fff4dc,#c9ad8c);border:1px solid #a88b6d}
+.topping.mantar:after{width:7px;height:8px;left:7px;top:9px;border-radius:2px 2px 4px 4px;background:linear-gradient(90deg,#f6e6c9,#d5bd9b);border:1px solid #b49a78;border-top:0}
+.topping.biber{width:25px;height:8px;border-radius:90% 15% 90% 15%;background:linear-gradient(180deg,#9bc66b,#347b3e 65%,#245b31);border:1px solid #286638}
+.topping.zeytin{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle,#f6d9a0 0 25%,#29221d 30% 68%,#554238 72%);border:1px solid #241c18}
+.topping.sosis{width:24px;height:11px;border-radius:99px;background:linear-gradient(180deg,#f5ad83,#c85d42 65%,#a94435);border:1px solid #a44736}
+.topping.sosis:after{width:3px;height:3px;left:5px;top:3px;border-radius:50%;background:#f6c09a;box-shadow:8px 1px #f6c09a}
+
+.pizza-note{text-align:center;font-size:.9rem;color:#6d6573}
+.numberpad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.numberpad button{padding:10px 0;background:#f4eadc}
+.numberpad button.active{background:var(--tomato);color:white}
+.materials{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.material{background:#f4eee5;border:2px solid transparent;padding:10px 5px;min-height:64px}
+.material.active{border-color:var(--tomato);background:#ffe2dc}
+.material span{display:block;font-size:1.5rem}
+.status{padding:12px;border-radius:14px;background:#eef7ef;margin:10px 0;line-height:1.45}
+.feedback{padding:12px;border-radius:14px;background:#fff0cf;margin-top:10px;line-height:1.45}
+.badge{display:inline-block;background:#fff0c7;border:2px solid #f2ca69;border-radius:99px;padding:8px 14px;font-weight:900}
+.footer{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.hero,.gamegrid{grid-template-columns:1fr}.hero-art{order:-1}.levels{grid-template-columns:1fr}.wrap{padding:10px}.panel{border-radius:18px}.numberpad{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">🍕 Pizza Şefi</div><div class="pill" id="journeyPill">🍕 Yolculuk: 0/15</div><div class="pill" id="rankPill">👨‍🍳 Yeni Şef Adayı</div></header>
+
+<section id="home" class="panel">
+ <div class="hero">
+  <div><span class="badge">Kesirlerle lezzetli bir macera!</span><h1>Restoranın yıldız şefi sen ol!</h1>
+   <p class="lead">Pizza dükkânımızın kapıları açıldı. Müşteriler farklı kesirlerle pizza sipariş ediyor. Pizzayı eşit dilimlere ayır, sosunu ve peynirini ekle, malzemeleri doğru dilimlere yerleştir. Her doğru sipariş seni Usta Şef olmaya yaklaştıracak!</p>
+   <button class="primary" id="startBtn">Oyuna Başla 🍕</button>
+  </div><div class="hero-art">👩‍🍳🍕</div>
+ </div>
+ <div class="panel" style="box-shadow:none">
+  <h2>Nasıl oynanır?</h2>
+  <ol class="lead"><li>Müşterinin siparişini oku ve <b>Tamam</b> ile kabul et.</li><li>Pizza dilim sayısını 1–9 arasından seç.</li><li>Önce sosu, sonra peyniri ekle.</li><li>Malzemeyi seç, ardından yerleştirmek istediğin dilimlere dokun.</li><li>Siparişi kontrol ettir. Doğru hazırlarsan şeflik yolunda bir basamak ilerlersin!</li></ol>
+  <p class="small">Bir dilimde birden fazla malzeme olabilir. Her dilim eşit büyüklüktedir. Malzeme miktarları, istenen kesrin payı kadar dilime yerleştirilir.</p>
+ </div>
+ <h2>Üç aşamalı şeflik yolculuğu</h2>
+ <div class="levels">
+  <div class="level"><strong>👨‍🍳 1. Şef</strong>Paydaları eşit kesirlerle pizza hazırlama<br><span class="small">Paydaları aynı olan kesirleri incele. Paydaya göre pizzayı eşit dilimlere ayır ve her malzemeyi istenen sayıda dilime yerleştir.</span></div>
+  <div class="level"><strong>🧑‍🍳 2. Başarılı Şef</strong>Paydaları eşit kesirlerle toplama ve çıkarma<br><span class="small">Aynı paydalı kesirlerle toplama veya çıkarma işlemi yap. Sonucu bul ve pizzayı bu sonuca göre hazırla.</span></div>
+  <div class="level"><strong>🏆 3. Usta Şef</strong>Denk kesirlerle pizza hazırlama<br><span class="small">Farklı paydalı kesirleri aynı değeri gösteren denk kesirlere dönüştür. Ortak paydaya göre pizzayı dilimle ve malzemeleri yerleştir.</span></div>
+ </div>
+ <p class="small">Öğrenme hedefleri: Kesirlerde pay-payda ilişkisini açıklamak, eşit parçaları modellemek, aynı paydalı kesirlerle toplama-çıkarma yapmak ve denk kesirleri kullanmak.</p>
+</section>
+
+<section id="game" class="hidden">
+ 
+ <div class="journey-panel" aria-label="15 müşterilik şeflik yolculuğu">
+  <div class="journey-heading"><b>🍕 15 müşterilik şeflik yolculuğu</b><span id="journeyCaption">İlk müşterini bekliyoruz!</span></div>
+  <div class="journey-track" id="journeyTrack">
+   <div class="journey-fill" id="journeyFill"></div>
+   <div class="journey-steps" id="journeySteps"></div>
+   <div class="journey-character" id="journeyCharacter"><span class="journey-fraction" id="journeyFraction">0/15</span><span class="journey-chef">👩‍🍳</span></div>
+  </div>
+  <div class="journey-labels"><span>Başlangıç</span><span>15 müşteri tamamlandığında</span></div>
+  <p class="small journey-note">Her sipariş tamamlandığında şefimiz bir basamak ilerler. Bulunduğu nokta, tamamlanan müşteri sayısının 15 müşteriye oranını gösterir.</p>
+ </div>
+
+ <div class="panel">
+  <div class="footer"><div><span class="badge" id="levelBadge">1. Seviye • Şef</span><h2 id="levelTitle">Şef Mutfağı</h2></div><div><b id="customerCount">Müşteri 1 / 5</b><div class="progress"><span id="progressBar"></span></div></div></div>
+  <div class="gamegrid">
+   <div>
+    <div class="order"><div class="customer" id="customerEmoji">🧑‍🦰</div><h3 id="customerName">Müşteri siparişi</h3><div id="customerThanks" class="customer-thanks hidden" role="status" aria-live="polite"></div><div id="orderText"></div><div class="controls" style="margin-top:12px"><button class="primary" id="acceptBtn">Tamam, siparişi al!</button></div>
+     <div id="totalQuestion" class="feedback hidden" style="margin-top:14px">
+      <h3>🧠 Bir düşünelim!</h3>
+      <p id="totalQuestionText"><b>Toplam malzemeli kısım pizzanın kaçta kaçıdır?</b></p>
+      <div id="totalOptions" class="controls"></div>
+      <p id="totalFeedback" class="small" aria-live="polite"></p>
+     </div>
+    </div>
+    <div class="panel" style="margin-bottom:0">
+     <h3>1. Pizza kaç eşit dilim olsun?</h3><div class="numberpad" id="numberPad"></div>
+     <p class="small" id="denomNote">Siparişteki kesirleri inceleyerek uygun dilim sayısını kendin belirle.</p>
+     <h3>2. Önce sos ve peynir</h3><div class="controls"><button class="secondary" id="sauceBtn">🍅 Sosu ekle</button><button class="secondary" id="cheeseBtn">🧀 Peyniri ekle</button></div>
+     <div class="status" id="prepStatus">Siparişi kabul et, sonra pizzanı hazırlamaya başla.</div>
+     <h3>3. Malzemeyi seç, dilime dokun</h3><div class="materials" id="materials"></div>
+     <p class="small" id="selectionHelp">Önce bir malzeme seç, sonra ilgili dilimlere dokun. Her dilimde yalnızca tek çeşit malzeme olabilir.</p>
+     <div class="controls"><button class="light" id="undoBtn">↶ Son malzemeyi geri al</button><button class="green" id="checkBtn">Siparişi teslim et ✓</button></div>
+     <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+     <div id="completionQuestion" class="feedback hidden" style="margin-top:14px" aria-live="polite">
+      <h3>🍕 Pizzanı incele!</h3>
+      <p id="completionQuestionText"></p>
+      <div id="completionOptions" class="controls"></div>
+      <p id="completionFeedback" class="small"></p>
+      <button class="primary hidden" id="continueOrderBtn">Devam et</button>
+     </div>
+    </div>
+   </div>
+   <div class="panel" style="margin:0">
+    <h3>🍕 Pizza tezgâhı</h3><div class="pizza-area"><div class="pizza" id="pizza"><svg class="slice" id="sliceSvg" viewBox="0 0 100 100" aria-label="Eşit pizza dilimleri"></svg><div class="toppings" id="toppings"></div></div></div>
+    <p class="pizza-note" id="pizzaNote">Dilim sayısını seçtiğinde pizza eşit parçalara ayrılacak.</p>
+    <div class="status" id="mathVisual">Kesir modeli burada görünecek.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="award" class="panel hidden" style="text-align:center">
+ <div style="font-size:5rem" id="awardEmoji">🏅</div><h1 id="awardTitle">Tebrikler!</h1><p class="lead" id="awardText"></p><div class="badge" id="awardRank"></div><p class="lead" id="awardStats"></p><button class="primary" id="nextBtn">Sonraki seviyeye geç</button>
+</section>
+<section id="finish" class="panel hidden" style="text-align:center">
+ <div style="font-size:6rem">🏆🍕🎉</div><h1>Usta Şef oldun!</h1><p class="lead">Üç mutfağın da üstesinden geldin. Artık restoranın baş şefisin!</p><div class="levels"><div class="level"><strong>🍕 Tamamlanan yolculuk</strong><span id="finalJourney">15/15</span></div><div class="level"><strong>📋 Tamamlanan sipariş</strong><span id="finalOrders">15 / 15</span></div><div class="level"><strong>🏆 Kazanılan unvan</strong><span>Usta Şef</span></div></div><p><button class="primary" id="restartBtn">Yeniden oyna</button></p>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const ingredients={
+ sucuk:{label:"Sucuk",emoji:"🥓"},misir:{label:"Mısır",emoji:"🌽"},mantar:{label:"Mantar",emoji:"🍄"},
+ biber:{label:"Yeşil biber",emoji:"🫑"},zeytin:{label:"Zeytin",emoji:"🫒"},sosis:{label:"Sosis",emoji:"🌭"}
+};
+const names=["Ece","Mert","Ada","Can","Defne","Arda","Lina","Efe","Mina","Deniz"];
+const faces=["🧑‍🦰","👩‍🦱","👨‍🦳","👩🏻","🧑🏽‍🍳","👨🏻"];
+const ingKeys=Object.keys(ingredients);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const frac=(n,d)=>`${n}/${d}`;
+function makePools(){
+ return [[{"kind":1,"targets":[{"key":"biber","n":1,"d":3,"source":"1/3"},{"key":"zeytin","n":2,"d":3,"source":"2/3"}],"den":3,"desc":"1/3 ve 2/3"},{"kind":1,"targets":[{"key":"sucuk","n":1,"d":4,"source":"1/4"},{"key":"sosis","n":2,"d":4,"source":"2/4"}],"den":4,"desc":"1/4 ve 2/4"},{"kind":1,"targets":[{"key":"misir","n":2,"d":4,"source":"2/4"},{"key":"biber","n":2,"d":4,"source":"2/4"}],"den":4,"desc":"2/4 ve 2/4"},{"kind":1,"targets":[{"key":"misir","n":1,"d":5,"source":"1/5"},{"key":"sucuk","n":2,"d":5,"source":"2/5"},{"key":"mantar","n":2,"d":5,"source":"2/5"}],"den":5,"desc":"1/5 ve 2/5 ve 2/5"},{"kind":1,"targets":[{"key":"zeytin","n":1,"d":5,"source":"1/5"},{"key":"mantar","n":1,"d":5,"source":"1/5"},{"key":"biber","n":1,"d":5,"source":"1/5"}],"den":5,"desc":"1/5 ve 1/5 ve 1/5"},{"kind":1,"targets":[{"key":"sucuk","n":3,"d":6,"source":"3/6"},{"key":"zeytin","n":2,"d":6,"source":"2/6"}],"den":6,"desc":"3/6 ve 2/6"},{"kind":1,"targets":[{"key":"sosis","n":2,"d":6,"source":"2/6"},{"key":"misir","n":1,"d":6,"source":"1/6"},{"key":"mantar","n":3,"d":6,"source":"3/6"}],"den":6,"desc":"2/6 ve 1/6 ve 3/6"},{"kind":1,"targets":[{"key":"zeytin","n":3,"d":7,"source":"3/7"},{"key":"sucuk","n":1,"d":7,"source":"1/7"},{"key":"biber","n":2,"d":7,"source":"2/7"}],"den":7,"desc":"3/7 ve 1/7 ve 2/7"},{"kind":1,"targets":[{"key":"sucuk","n":4,"d":7,"source":"4/7"},{"key":"mantar","n":3,"d":7,"source":"3/7"}],"den":7,"desc":"4/7 ve 3/7"},{"kind":1,"targets":[{"key":"zeytin","n":2,"d":7,"source":"2/7"},{"key":"biber","n":1,"d":7,"source":"1/7"}],"den":7,"desc":"2/7 ve 1/7"},{"kind":1,"targets":[{"key":"biber","n":2,"d":8,"source":"2/8"},{"key":"zeytin","n":3,"d":8,"source":"3/8"}],"den":8,"desc":"2/8 ve 3/8"},{"kind":1,"targets":[{"key":"sucuk","n":1,"d":8,"source":"1/8"},{"key":"sosis","n":2,"d":8,"source":"2/8"},{"key":"misir","n":3,"d":8,"source":"3/8"}],"den":8,"desc":"1/8 ve 2/8 ve 3/8"},{"kind":1,"targets":[{"key":"mantar","n":3,"d":8,"source":"3/8"},{"key":"biber","n":2,"d":8,"source":"2/8"}],"den":8,"desc":"3/8 ve 2/8"},{"kind":1,"targets":[{"key":"zeytin","n":2,"d":8,"source":"2/8"},{"key":"sucuk","n":1,"d":8,"source":"1/8"},{"key":"sosis","n":2,"d":8,"source":"2/8"}],"den":8,"desc":"2/8 ve 1/8 ve 2/8"},{"kind":1,"targets":[{"key":"misir","n":4,"d":8,"source":"4/8"},{"key":"mantar","n":3,"d":8,"source":"3/8"}],"den":8,"desc":"4/8 ve 3/8"},{"kind":1,"targets":[{"key":"biber","n":2,"d":9,"source":"2/9"},{"key":"zeytin","n":3,"d":9,"source":"3/9"},{"key":"sucuk","n":1,"d":9,"source":"1/9"}],"den":9,"desc":"2/9 ve 3/9 ve 1/9"},{"kind":1,"targets":[{"key":"sosis","n":3,"d":9,"source":"3/9"},{"key":"misir","n":4,"d":9,"source":"4/9"}],"den":9,"desc":"3/9 ve 4/9"},{"kind":1,"targets":[{"key":"mantar","n":1,"d":9,"source":"1/9"},{"key":"biber","n":2,"d":9,"source":"2/9"},{"key":"zeytin","n":3,"d":9,"source":"3/9"}],"den":9,"desc":"1/9 ve 2/9 ve 3/9"},{"kind":1,"targets":[{"key":"sucuk","n":4,"d":9,"source":"4/9"},{"key":"sosis","n":2,"d":9,"source":"2/9"}],"den":9,"desc":"4/9 ve 2/9"},{"kind":1,"targets":[{"key":"misir","n":2,"d":9,"source":"2/9"},{"key":"mantar","n":2,"d":9,"source":"2/9"},{"key":"biber","n":3,"d":9,"source":"3/9"}],"den":9,"desc":"2/9 ve 2/9 ve 3/9"}],[{"kind":2,"targets":[{"key":"biber","n":3,"d":5,"source1":"1/5","source2":"2/5","expression":"1/5 + 2/5","operation":"toplama"},{"key":"sucuk","n":1,"d":5,"source1":"3/5","source2":"2/5","expression":"3/5 - 2/5","operation":"çıkarma"}],"den":5,"desc":"işlem"},{"kind":2,"targets":[{"key":"sosis","n":1,"d":5,"source1":"4/5","source2":"3/5","expression":"4/5 - 3/5","operation":"çıkarma"},{"key":"mantar","n":4,"d":5,"source1":"1/5","source2":"3/5","expression":"1/5 + 3/5","operation":"toplama"}],"den":5,"desc":"işlem"},{"kind":2,"targets":[{"key":"mantar","n":1,"d":5,"source1":"3/5","source2":"2/5","expression":"3/5 - 2/5","operation":"çıkarma"},{"key":"zeytin","n":1,"d":5,"source1":"4/5","source2":"3/5","expression":"4/5 - 3/5","operation":"çıkarma"}],"den":5,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":2,"d":5,"source1":"3/5","source2":"1/5","expression":"3/5 - 1/5","operation":"çıkarma"},{"key":"sosis","n":2,"d":5,"source1":"1/5","source2":"1/5","expression":"1/5 + 1/5","operation":"toplama"}],"den":5,"desc":"işlem"},{"kind":2,"targets":[{"key":"misir","n":1,"d":5,"source1":"4/5","source2":"3/5","expression":"4/5 - 3/5","operation":"çıkarma"},{"key":"zeytin","n":3,"d":5,"source1":"2/5","source2":"1/5","expression":"2/5 + 1/5","operation":"toplama"}],"den":5,"desc":"işlem"},{"kind":2,"targets":[{"key":"sucuk","n":1,"d":6,"source1":"5/6","source2":"4/6","expression":"5/6 - 4/6","operation":"çıkarma"},{"key":"sosis","n":1,"d":6,"source1":"3/6","source2":"2/6","expression":"3/6 - 2/6","operation":"çıkarma"},{"key":"mantar","n":4,"d":6,"source1":"3/6","source2":"1/6","expression":"3/6 + 1/6","operation":"toplama"}],"den":6,"desc":"işlem"},{"kind":2,"targets":[{"key":"zeytin","n":2,"d":6,"source1":"6/6","source2":"4/6","expression":"6/6 - 4/6","operation":"çıkarma"},{"key":"misir","n":3,"d":6,"source1":"1/6","source2":"2/6","expression":"1/6 + 2/6","operation":"toplama"}],"den":6,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":2,"d":6,"source1":"1/6","source2":"1/6","expression":"1/6 + 1/6","operation":"toplama"},{"key":"mantar","n":1,"d":6,"source1":"2/6","source2":"1/6","expression":"2/6 - 1/6","operation":"çıkarma"},{"key":"sucuk","n":2,"d":6,"source1":"5/6","source2":"3/6","expression":"5/6 - 3/6","operation":"çıkarma"}],"den":6,"desc":"işlem"},{"kind":2,"targets":[{"key":"zeytin","n":2,"d":6,"source1":"5/6","source2":"3/6","expression":"5/6 - 3/6","operation":"çıkarma"},{"key":"mantar","n":4,"d":6,"source1":"3/6","source2":"1/6","expression":"3/6 + 1/6","operation":"toplama"}],"den":6,"desc":"işlem"},{"kind":2,"targets":[{"key":"sosis","n":1,"d":6,"source1":"2/6","source2":"1/6","expression":"2/6 - 1/6","operation":"çıkarma"},{"key":"misir","n":3,"d":6,"source1":"2/6","source2":"1/6","expression":"2/6 + 1/6","operation":"toplama"}],"den":6,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":5,"d":7,"source1":"3/7","source2":"2/7","expression":"3/7 + 2/7","operation":"toplama"},{"key":"sucuk","n":2,"d":7,"source1":"6/7","source2":"4/7","expression":"6/7 - 4/7","operation":"çıkarma"}],"den":7,"desc":"işlem"},{"kind":2,"targets":[{"key":"mantar","n":2,"d":7,"source1":"4/7","source2":"2/7","expression":"4/7 - 2/7","operation":"çıkarma"},{"key":"zeytin","n":3,"d":7,"source1":"2/7","source2":"1/7","expression":"2/7 + 1/7","operation":"toplama"}],"den":7,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":3,"d":7,"source1":"2/7","source2":"1/7","expression":"2/7 + 1/7","operation":"toplama"},{"key":"sosis","n":1,"d":7,"source1":"7/7","source2":"6/7","expression":"7/7 - 6/7","operation":"çıkarma"},{"key":"zeytin","n":3,"d":7,"source1":"5/7","source2":"2/7","expression":"5/7 - 2/7","operation":"çıkarma"}],"den":7,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":4,"d":8,"source1":"3/8","source2":"1/8","expression":"3/8 + 1/8","operation":"toplama"},{"key":"zeytin","n":3,"d":8,"source1":"6/8","source2":"3/8","expression":"6/8 - 3/8","operation":"çıkarma"}],"den":8,"desc":"işlem"},{"kind":2,"targets":[{"key":"misir","n":3,"d":8,"source1":"7/8","source2":"4/8","expression":"7/8 - 4/8","operation":"çıkarma"},{"key":"mantar","n":5,"d":8,"source1":"2/8","source2":"3/8","expression":"2/8 + 3/8","operation":"toplama"}],"den":8,"desc":"işlem"},{"kind":2,"targets":[{"key":"sucuk","n":1,"d":8,"source1":"5/8","source2":"4/8","expression":"5/8 - 4/8","operation":"çıkarma"},{"key":"mantar","n":4,"d":8,"source1":"1/8","source2":"3/8","expression":"1/8 + 3/8","operation":"toplama"},{"key":"zeytin","n":2,"d":8,"source1":"5/8","source2":"3/8","expression":"5/8 - 3/8","operation":"çıkarma"}],"den":8,"desc":"işlem"},{"kind":2,"targets":[{"key":"misir","n":5,"d":9,"source1":"3/9","source2":"2/9","expression":"3/9 + 2/9","operation":"toplama"},{"key":"sosis","n":4,"d":9,"source1":"7/9","source2":"3/9","expression":"7/9 - 3/9","operation":"çıkarma"}],"den":9,"desc":"işlem"},{"kind":2,"targets":[{"key":"biber","n":5,"d":9,"source1":"7/9","source2":"2/9","expression":"7/9 - 2/9","operation":"çıkarma"},{"key":"zeytin","n":3,"d":9,"source1":"1/9","source2":"2/9","expression":"1/9 + 2/9","operation":"toplama"}],"den":9,"desc":"işlem"},{"kind":2,"targets":[{"key":"misir","n":4,"d":9,"source1":"3/9","source2":"1/9","expression":"3/9 + 1/9","operation":"toplama"},{"key":"biber","n":3,"d":9,"source1":"7/9","source2":"4/9","expression":"7/9 - 4/9","operation":"çıkarma"},{"key":"mantar","n":2,"d":9,"source1":"8/9","source2":"6/9","expression":"8/9 - 6/9","operation":"çıkarma"}],"den":9,"desc":"işlem"},{"kind":2,"targets":[{"key":"sucuk","n":5,"d":9,"source1":"4/9","source2":"1/9","expression":"4/9 + 1/9","operation":"toplama"},{"key":"sosis","n":1,"d":9,"source1":"3/9","source2":"2/9","expression":"3/9 - 2/9","operation":"çıkarma"},{"key":"zeytin","n":2,"d":9,"source1":"9/9","source2":"7/9","expression":"9/9 - 7/9","operation":"çıkarma"}],"den":9,"desc":"işlem"}],[{"kind":3,"targets":[{"key":"sucuk","n":2,"d":4,"source":"1/2","equivalent":"2/4"},{"key":"sosis","n":2,"d":4,"source":"2/4","equivalent":"2/4"}],"den":4,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"mantar","n":2,"d":4,"source":"1/2","equivalent":"2/4"},{"key":"biber","n":1,"d":4,"source":"1/4","equivalent":"1/4"}],"den":4,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"misir","n":2,"d":6,"source":"1/3","equivalent":"2/6"},{"key":"sosis","n":3,"d":6,"source":"3/6","equivalent":"3/6"}],"den":6,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"sucuk","n":2,"d":6,"source":"1/3","equivalent":"2/6"},{"key":"mantar","n":2,"d":6,"source":"2/6","equivalent":"2/6"},{"key":"zeytin","n":2,"d":6,"source":"1/3","equivalent":"2/6"}],"den":6,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"biber","n":4,"d":6,"source":"2/3","equivalent":"4/6"},{"key":"sucuk","n":1,"d":6,"source":"1/6","equivalent":"1/6"}],"den":6,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"zeytin","n":4,"d":8,"source":"1/2","equivalent":"4/8"},{"key":"sosis","n":1,"d":8,"source":"1/8","equivalent":"1/8"},{"key":"biber","n":2,"d":8,"source":"1/4","equivalent":"2/8"}],"den":8,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"sucuk","n":2,"d":4,"source":"1/2","equivalent":"2/4"},{"key":"mantar","n":2,"d":4,"source":"2/4","equivalent":"2/4"}],"den":4,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"misir","n":3,"d":8,"source":"3/8","equivalent":"3/8"},{"key":"sosis","n":2,"d":8,"source":"1/4","equivalent":"2/8"}],"den":8,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"misir","n":4,"d":8,"source":"1/2","equivalent":"4/8"},{"key":"zeytin","n":2,"d":8,"source":"2/8","equivalent":"2/8"},{"key":"biber","n":2,"d":8,"source":"1/4","equivalent":"2/8"}],"den":8,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"sucuk","n":6,"d":18,"source":"1/3","equivalent":"6/18"},{"key":"mantar","n":6,"d":18,"source":"2/6","equivalent":"6/18"},{"key":"zeytin","n":4,"d":18,"source":"2/9","equivalent":"4/18"}],"den":18,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"biber","n":6,"d":18,"source":"1/3","equivalent":"6/18"},{"key":"sosis","n":6,"d":18,"source":"2/6","equivalent":"6/18"},{"key":"misir","n":2,"d":18,"source":"1/9","equivalent":"2/18"}],"den":18,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"mantar","n":6,"d":9,"source":"2/3","equivalent":"6/9"},{"key":"sucuk","n":2,"d":9,"source":"2/9","equivalent":"2/9"}],"den":9,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"biber","n":12,"d":18,"source":"4/6","equivalent":"12/18"},{"key":"misir","n":2,"d":18,"source":"1/9","equivalent":"2/18"}],"den":18,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"zeytin","n":3,"d":9,"source":"1/3","equivalent":"3/9"},{"key":"sucuk","n":4,"d":9,"source":"4/9","equivalent":"4/9"}],"den":9,"desc":"denk kesirler"},{"kind":3,"targets":[{"key":"mantar","n":6,"d":18,"source":"2/6","equivalent":"6/18"},{"key":"misir","n":10,"d":18,"source":"5/9","equivalent":"10/18"}],"den":18,"desc":"denk kesirler"}]];
+}
+const pools=makePools();
+const levelNames=["Şef","Başarılı Şef","Usta Şef"];
+let level=0,orders=[],orderIndex=0,totalDone=0,current=null,accepted=false,quizPassed=false,orderCompleted=false,slices=0,selected=null,placed={},history=[],sauce=false,cheese=false,unlocked=0,toppingId=0;
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startGame(){totalDone=0;level=0;unlocked=0;updateHeader();updateJourney();$("home").classList.add("hidden");$("finish").classList.add("hidden");$("award").classList.add("hidden");$("game").classList.remove("hidden");startLevel();}
+function startLevel(){orders=shuffle(pools[level]).slice(0,5);orderIndex=0;loadOrder();}
+function loadOrder(){
+ current=orders[orderIndex];accepted=false;quizPassed=false;orderCompleted=false;$("customerThanks").classList.add("hidden");$("customerThanks").style.display="none";$("customerThanks").textContent="";slices=0;selected=null;placed={};history=[];sauce=false;cheese=false;$("sauceBtn").disabled=false;$("cheeseBtn").disabled=false;
+ $("levelBadge").textContent=`${level+1}. Seviye • ${levelNames[level]}`;
+ $("levelTitle").textContent=["Paydaları Eşit Kesirler Mutfağı","Toplama ve Çıkarma Mutfağı","Denk Kesirler Mutfağı"][level];
+ $("customerCount").textContent=`Müşteri ${orderIndex+1} / 5`;
+ $("progressBar").style.width=`${orderIndex/5*100}%`;
+ $("customerEmoji").textContent=faces[(orderIndex+level)%faces.length];
+ $("customerName").textContent=`${names[(orderIndex*2+level)%names.length]} sipariş veriyor!`;
+ renderOrder();
+ $("acceptBtn").disabled=false;$("numberPad").innerHTML="";for(let n=1;n<=9;n++){let b=document.createElement("button");b.textContent=n;b.onclick=()=>chooseSlices(n);$("numberPad").append(b);}
+ $("materials").innerHTML="";ingKeys.forEach(k=>{let b=document.createElement("button");b.className="material";b.innerHTML=`<span>${ingredients[k].emoji}</span>${ingredients[k].label}`;b.onclick=()=>selectMaterial(k,b);$("materials").append(b);});
+ $("prepStatus").textContent="Önce siparişi kabul et. Ardından toplam malzemeli kısmı bul.";
+ $("totalQuestion").classList.add("hidden");$("totalFeedback").textContent="";$("totalOptions").innerHTML="";$("completionQuestion").classList.add("hidden");$("completionFeedback").textContent="";$("completionOptions").innerHTML="";$("continueOrderBtn").classList.add("hidden");$("continueOrderBtn").disabled=false;$("numberPad").style.pointerEvents="none";$("numberPad").style.opacity=".45";$("sauceBtn").disabled=true;$("cheeseBtn").disabled=true;
+ $("selectionHelp").textContent="Önce bir malzeme seç, sonra ilgili dilimlere dokun. Her dilimde yalnızca tek çeşit malzeme olabilir.";
+ $("feedback").classList.add("hidden");$("mathVisual").textContent="Kesir modeli burada görünecek.";
+ $("pizza").className="pizza";$("pizzaNote").textContent="Dilim sayısını seçtiğinde pizza eşit parçalara ayrılacak.";
+ renderPizza();renderMath();updateHeader();
+}
+function renderOrder(){
+ let html="";
+ if(level===0){html=`<p class="orderline">“Pizzamın ${current.targets.map(t=>`<b>${frac(t.n,t.d)}</b>'ünde <b>${ingredients[t.key].label.toLowerCase()}</b>`).join(", ")} olsun, lütfen.”</p>`;}
+ if(level===1){html=current.targets.map(t=>`<div class="orderline">“Pizzamın <b>${frac(t.n,t.d)}</b>'inde <b>${ingredients[t.key].label.toLowerCase()}</b> olsun. Bunun için <b>${t.expression}</b> işlemini yapabilir misin?”</div>`).join("")+`<p class="small">Müşteri, malzeme miktarını toplama veya çıkarma işlemiyle belirtiyor. İşlemin sonucunu bul ve pizzada göster.</p>`;}
+ if(level===2){html=current.targets.map(t=>`<div class="orderline">“Pizzamın <b>${t.source}</b>'i kadar <b>${ingredients[t.key].label.toLowerCase()}</b> olsun. Bu miktarı pizzada <b>${t.equivalent}</b> kesriyle gösterebilir misin?”</div>`).join("")+`<p class="small">Müşterinin söylediği kesrin değerini değiştirmeden, pizzanın dilim sayısına uygun denk kesri kullan.</p>`;}
+ $("orderText").innerHTML=html;
+}
+function totalIngredientFraction(){
+ // Siparişte istenen malzemeli dilimlerin toplamını ortak payda üzerinden hesapla.
+ const total=current.targets.reduce((sum,t)=>sum+t.n,0);
+ const den=current.den;
+ const g=gcd(total,den);
+ return {n:total/g,d:den/g,total,den};
+}
+function showTotalQuestion(){
+ const f=totalIngredientFraction();
+ const correct=frac(f.n,f.d);
+ // Üç farklı seçenek oluştur; yanlış seçenekler payı veya paydayı değiştirir.
+ const candidates=[correct,frac(f.n+1,f.d),frac(Math.max(0,f.n-1),f.d),frac(f.n,f.d+1),frac(f.n+1,f.d+1)];
+ const unique=[...new Set(candidates)].filter(v=>v!==correct);
+ const wrong=shuffle(unique).slice(0,2);
+ const options=shuffle([correct,...wrong]);
+ $("totalQuestionText").innerHTML=`<b>Toplam malzemeli kısım pizzanın kaçta kaçıdır?</b><br><span class="small">Müşterinin istediği bütün malzemeli dilimleri birlikte düşün.</span>`;
+ $("totalOptions").innerHTML="";
+ options.forEach(option=>{
+  const b=document.createElement("button");
+  b.className="secondary";
+  b.textContent=option;
+  b.onclick=()=>answerTotalQuestion(option,correct,b);
+  $("totalOptions").append(b);
+ });
+ $("totalQuestion").classList.remove("hidden");
+}
+function answerTotalQuestion(choice,correct,button){
+ if(quizPassed)return;
+ if(choice===correct){
+  quizPassed=true;
+  $("totalFeedback").textContent="Doğru cevap! 🎉 Şimdi pizza hazırlama aşamasına geçebilirsin.";
+  $("totalFeedback").style.color="#267344";
+  $("totalOptions").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $("numberPad").style.pointerEvents="auto";$("numberPad").style.opacity="1";
+  $("sauceBtn").disabled=false;
+  $("prepStatus").textContent="Harika! Şimdi pizza dilim sayısını seçerek hazırlamaya başlayabilirsin.";
+ }else{
+  const steps=current.targets.map(t=>t.n).join(" + ");
+  const denominator=current.den;
+  $("totalFeedback").textContent=`Bu seçenek doğru değil. Önce her malzemenin kaç dilim kaplayacağını bul: ${steps}. Paydalar aynı olduğu için payları toplarsın, payda ${denominator} olarak kalır. Payları yeniden toplayıp tekrar dene.`;
+  $("totalFeedback").style.color="#b34b38";
+  button.disabled=true;
+ }
+}
+function acceptOrder(){
+ accepted=true;$("acceptBtn").disabled=true;
+ $("prepStatus").textContent="Sipariş kabul edildi. Pizza yapmaya başlamadan önce soruyu cevapla.";
+ $("feedback").classList.add("hidden");
+ showTotalQuestion();
+}
+function chooseSlices(n){
+ if(!accepted){message("Önce müşterinin siparişini Tamam butonuyla kabul et.");return;}
+ if(sauce||cheese||Object.keys(placed).length){message("Dilim sayısını malzeme eklemeden önce seçmelisin. Yeni sipariş için hazırlığı sıfırlayabilirsin.");return;}
+ if(n!==current.den){message(`Bu sipariş için pizza ${current.den} eşit dilime ayrılmalı. Lütfen ${current.den} dilim seç.`);return;}
+ slices=n;document.querySelectorAll("#numberPad button").forEach(b=>b.classList.toggle("active",Number(b.textContent)===n));
+ $("pizzaNote").textContent=`Pizza ${n} eşit dilime ayrıldı. Her dilim pizzanın 1/${n}'idir.`;
+ $("prepStatus").textContent=`Harika! Pizza ${n} eşit dilime ayrıldı. Şimdi sosu, sonra peyniri ekle.`;
+ renderPizza();renderMath();
+}
+function addBase(type){
+ if(!accepted){message("Önce siparişi kabul et.");return;}if(!slices){message("Önce pizza dilim sayısını seç.");return;}
+ if(type==="sauce"){sauce=true;$("pizza").classList.add("sauce");$("sauceBtn").disabled=true;$("cheeseBtn").disabled=false;}
+ else{if(!sauce){message("Önce pizza sosunu eklemelisin.");return;}cheese=true;$("pizza").classList.add("cheese");$("cheeseBtn").disabled=true;}
+ $("prepStatus").textContent=sauce&&!cheese?"Sos tamam! Şimdi peyniri ekle.":sauce&&cheese?"Sos ve peynir tamam! Şimdi sipariş malzemelerini yerleştir.":"";
+}
+function selectMaterial(k,btn){
+ if(!accepted||!slices){message("Önce siparişi kabul et ve doğru dilim sayısını seç.");return;}
+ if(!sauce||!cheese){message("Malzemelerden önce sosu ve peyniri eklemelisin.");return;}
+ selected=k;document.querySelectorAll(".material").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ let target=current.targets.find(t=>t.key===k);
+ if(!target){message(`${ingredients[k].label} müşterinin siparişinde bulunmuyor. Sipariş metnindeki malzeme adlarını kontrol et ve yalnızca istenen malzemelerden birini seç.`);return;}
+ $("selectionHelp").textContent=`${ingredients[k].label}: ${target.n} dilime yerleştirmen gerekiyor. Yerleştirilen: ${(placed[k]||[]).length}/${target.n}.`;
+}
+function sliceClick(i){
+ if(!selected){message("Önce yerleştirmek istediğin malzemeyi seç.");return;}
+ let target=current.targets.find(t=>t.key===selected);if(!target)return;
+ // Her dilimde yalnızca tek çeşit malzeme bulunabilir.
+ const otherIngredient = Object.keys(placed).find(k =>
+  k !== selected && (placed[k]||[]).some(item=>item.index===i)
+ );
+ if(otherIngredient){
+  message(`Bu dilimde zaten ${ingredients[otherIngredient].label.toLowerCase()} var. Her dilime yalnızca tek çeşit malzeme koyabilirsin.`);
+  return;
+ }
+ placed[selected]??=[];
+ const sector=360/slices,center=-90+(i+.5)*sector;
+ const spread=Math.max(0,sector-18);
+ const angle=(center+(Math.random()-.5)*spread)*Math.PI/180;
+ const radius=8+Math.sqrt(Math.random())*31;
+ const item={id:++toppingId,index:i,angle:angle*180/Math.PI,radius,rotate:Math.random()*360};
+ placed[selected].push(item);history.push({key:selected,item});renderPizza();renderMath();
+ $("selectionHelp").textContent=`${ingredients[selected].label}: ${placed[selected].length} parça yerleştirdin. Aynı dilime aynı malzemeden ekleyebilirsin; ancak bir dilimde farklı çeşit malzeme bulunamaz.`;
+}
+function renderPizza(){
+ let svg=$("sliceSvg");svg.innerHTML="";
+ if(slices){for(let i=0;i<slices;i++){let a1=(-90+i*360/slices)*Math.PI/180,a2=(-90+(i+1)*360/slices)*Math.PI/180;
+ let x1=50+50*Math.cos(a1),y1=50+50*Math.sin(a1),x2=50+50*Math.cos(a2),y2=50+50*Math.sin(a2);
+ let path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",`M50 50 L${x1} ${y1} A50 50 0 0 1 ${x2} ${y2} Z`);path.onclick=()=>sliceClick(i);svg.append(path);}}
+ let layer=$("toppings");layer.innerHTML="";
+ for(let k in placed)placed[k].forEach(item=>{let angle=item.angle*Math.PI/180;let el=document.createElement("span");el.className=`topping ${k}`;el.style.left=(50+item.radius*Math.cos(angle))+"%";el.style.top=(50+item.radius*Math.sin(angle))+"%";el.style.transform=`translate(-50%,-50%) rotate(${item.rotate}deg)`;layer.append(el);});
+ $("pizza").classList.toggle("sauce",sauce);$("pizza").classList.toggle("cheese",cheese);
+}
+function renderMath(){
+ let box=$("mathVisual");if(!slices){box.textContent="Payda, pizzanın kaç eşit dilime ayrıldığını gösterir. Pay ise seçilen malzemenin kaç dilimde bulunacağını gösterir.";return;}
+ let lines=current.targets.map(t=>`${ingredients[t.key].label}: ${t.n}/${t.d} → ${ new Set((placed[t.key]||[]).map(item=>item.index)).size }/${t.d} dilim dolu`).join("<br>");
+ if(level===1)lines+="<br><b>Görev:</b> İki kesri eş değer kesirlerle aynı paydada yaz. Uygun ortak paydayı sen belirle.";
+ if(level===1)lines+="<br><b>İşlem sonuçları:</b> "+current.targets.map(t=>`${t.expression} = ${frac(t.n,t.d)}`).join("; ");
+ if(level===2)lines+="<br><b>Denk kesirler:</b> "+current.targets.map(t=>`${t.source} = ${t.equivalent}`).join("; ");
+ box.innerHTML=lines;
+}
+function undo(){let entry=history.pop();if(!entry){message("Geri alınacak malzeme yok.");return;}placed[entry.key]=placed[entry.key].filter(item=>item.id!==entry.item.id);renderPizza();renderMath();message("Son yerleştirdiğin malzeme geri alındı.");}
+function check(){
+ if(!accepted){message("Önce siparişi kabul et.");return;}
+ if(!slices){message("Önce pizzanın kaç eşit parçaya ayrılacağını seç. Payda, bütün pizzanın kaç eşit dilimden oluştuğunu gösterir.");return;}
+ if(!sauce||!cheese){message("Pizza henüz kontrol edilmeye hazır değil. Önce tabanını oluşturmalısın: sosu, ardından peyniri ekle. Sipariş malzemeleri bu tabanın üzerine yerleştirilir.");return;}
+ let missing=current.targets.filter(t=>new Set((placed[t.key]||[]).map(item=>item.index)).size!==t.n);
+ if(missing.length){
+  let t=missing[0],got=new Set((placed[t.key]||[]).map(item=>item.index)).size;
+  const difference=t.n-got;
+  const guidance=difference>0
+   ? `Bu malzemeden ${difference} farklı dilime daha eklemelisin.`
+   : `Bu malzemenin bulunduğu ${Math.abs(difference)} fazla dilimdeki malzemeyi geri almalısın.`;
+  message(`${ingredients[t.key].label} miktarını yeniden kontrol et. Sipariş ${frac(t.n,t.d)} istiyor; yani ${slices} eşit dilimden ${t.n} tanesinde bu malzeme olmalı. Şu anda ${got} farklı dilimde var. ${guidance} Pay, malzeme bulunan dilim sayısını gösterir; aynı dilime tekrar eklemek yeni bir dilim sayılmaz.`);
+  return;
+ }
+ if(orderCompleted)return;
+ orderCompleted=true;
+ totalDone++;updateHeader();updateJourney();
+ const thanks=["Teşekkürler!","Elinize sağlık!","İyi günler!"];
+ const thanksText=thanks[Math.floor(Math.random()*thanks.length)];
+ $("customerThanks").textContent=thanksText;
+ $("customerThanks").classList.remove("hidden");
+ $("customerThanks").style.display="block";
+ $("checkBtn").disabled=true;
+ message("Harika! Siparişi doğru tamamladın. Şefimiz yolculukta bir basamak ilerledi! 🍕");
+ showObservationQuestion();
+}
+function showObservationQuestion(){
+ const occupied=new Set(Object.values(placed).flat().map(item=>item.index)).size;
+ const denominator=slices;
+ const correct=`${occupied} dilim (${occupied}/${denominator})`;
+ const candidates=[
+  `${Math.max(0,occupied-1)} dilim (${Math.max(0,occupied-1)}/${denominator})`,
+  `${Math.min(denominator,occupied+1)} dilim (${Math.min(denominator,occupied+1)}/${denominator})`,
+  `${occupied} dilim (${occupied}/${denominator})`
+ ];
+ const unique=[...new Set(candidates)];
+ // Nadir uç durumlarda (ör. tüm dilimler dolu) iki farklı, makul çeldirici üret.
+ for(let n=0;unique.length<3 && n<=denominator;n++){
+  const option=`${n} dilim (${n}/${denominator})`;
+  if(!unique.includes(option))unique.push(option);
+ }
+ const options=shuffle(unique.slice(0,3));
+ $("completionQuestionText").textContent=`Hazırladığın pizzaya dikkatlice bak. Toplam kaç dilimde malzeme var ve bu, pizzanın kaçta kaçına karşılık geliyor?`;
+ $("completionOptions").innerHTML="";
+ options.forEach(option=>{
+  const b=document.createElement("button");
+  b.className="secondary";
+  b.textContent=option;
+  b.onclick=()=>answerObservationQuestion(option,correct,b);
+  $("completionOptions").append(b);
+ });
+ $("completionFeedback").textContent="Pizzandaki malzemeli dilimleri say. Pay, malzeme bulunan dilim sayısını; payda ise pizzanın toplam eşit dilim sayısını gösterir.";
+ $("continueOrderBtn").classList.add("hidden");
+ $("completionQuestion").classList.remove("hidden");
+}
+function answerObservationQuestion(choice,correct,button){
+ if(choice===correct){
+  $("completionFeedback").textContent="Doğru! Pizzandaki malzemeli dilimleri sayıp toplam dilim sayısıyla karşılaştırdın. Harika gözlem! 🎉";
+  $("completionFeedback").style.color="#267344";
+  $("completionOptions").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $("continueOrderBtn").textContent="Sonraki siparişe geç";
+  $("continueOrderBtn").classList.remove("hidden");
+ }else{
+  $("completionFeedback").textContent="Bir kez daha dene. Aynı dilimdeki malzemeleri bir kez say; malzeme bulunan farklı dilimler payı, pizzanın toplam eşit dilim sayısı paydayı oluşturur.";
+  $("completionFeedback").style.color="#b34b38";
+  button.disabled=true;
+ }
+}
+function continueAfterObservation(){
+ $("completionQuestion").classList.add("hidden");
+ $("checkBtn").disabled=false;
+ if(orderIndex<4){orderIndex++;loadOrder();}
+ else{showAward();}
+}
+function message(txt){$("feedback").textContent=txt;$("feedback").classList.remove("hidden");}
+function updateHeader(){$("rankPill").textContent=`👨‍🍳 ${levelNames[Math.max(0,unlocked)]||"Şef"}`;}
+function updateJourney(){
+ const completed=Math.min(totalDone,15);
+ $("journeyPill").textContent=`🍕 Yolculuk: ${completed}/15`;
+ $("journeyFraction").textContent=`${completed}/15`;
+ $("journeyFill").style.width=`${completed/15*100}%`;
+ $("journeyCharacter").style.left=`${completed/15*100}%`;
+ $("journeyCharacter").style.transform=completed===15?"translate(-100%,-50%)":"translate(-50%,-50%)";
+ $("journeyCaption").textContent=completed===0?"İlk müşterini bekliyoruz!":completed===15?"15 müşterinin tamamı mutlu! 🎉":`${completed} müşteri tamamlandı, ${15-completed} müşteri kaldı.`;
+ if(!$("journeySteps").children.length)$("journeySteps").innerHTML=Array.from({length:15},()=>"<span></span>").join("");
+}
+function showAward(){
+ $("game").classList.add("hidden");$("award").classList.remove("hidden");
+ $("awardEmoji").textContent=["👨‍🍳","🧑‍🍳","🏆"][level];
+ $("awardTitle").textContent=`Tebrikler, ${levelNames[level]}!`;
+ $("awardText").textContent=`${level+1}. seviyedeki 5 müşterinin siparişini de doğru tamamladın.`;
+ $("awardRank").textContent=`Kazandığın unvan: ${levelNames[level]}`;
+ $("awardStats").textContent=`Bu seviyede 5 müşterinin siparişini tamamladın. Toplam yolculuğun: ${totalDone}/15.`;
+ unlocked=level;updateHeader();
+ if(level===2){$("nextBtn").textContent="Final ekranını gör";}else{$("nextBtn").textContent="Sonraki seviyeye geç";}
+}
+function nextLevel(){if(level===2){$("award").classList.add("hidden");$("finish").classList.remove("hidden");$("finalJourney").textContent=`${totalDone}/15`;$("finalOrders").textContent=`${totalDone} / 15`;$("rankPill").textContent="🏆 Usta Şef";return;}level++;$("award").classList.add("hidden");$("game").classList.remove("hidden");startLevel();}
+$("startBtn").onclick=startGame;$("acceptBtn").onclick=acceptOrder;$("sauceBtn").onclick=()=>addBase("sauce");$("cheeseBtn").onclick=()=>addBase("cheese");$("undoBtn").onclick=undo;$("checkBtn").onclick=check;$("nextBtn").onclick=nextLevel;$("continueOrderBtn").onclick=continueAfterObservation;$("restartBtn").onclick=()=>{$("finish").classList.add("hidden");$("home").classList.remove("hidden");$("rankPill").textContent="👨‍🍳 Yeni Şef Adayı";$("journeyPill").textContent="🍕 Yolculuk: 0/15";};
+</script>
+</body>
+</html>
